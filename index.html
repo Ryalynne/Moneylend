@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Track borrowers, weekly tubo, payments and balances.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg">
+<title>MoneyLend</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#141e2f;--panel2:#1b2940;--text:#f3f6fc;--muted:#9aa9bd;--line:#29384e;--green:#39d6a0;--blue:#7aa9ff;--red:#ff7885}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:760px;margin:auto;padding:22px 16px 42px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{font-size:24px;font-weight:800;letter-spacing:-.7px}.brand span{color:var(--green)}.sub{color:var(--muted);font-size:12px;margin-top:3px}.btn{border:0;border-radius:12px;padding:12px 15px;background:var(--green);color:#062016;font-weight:750;font-size:14px;cursor:pointer}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.danger{background:#48232c;color:#ffdce0}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}.stat,.panel,.borrower{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px}.stat small{color:var(--muted);display:block;margin-bottom:8px}.stat strong{font-size:21px;letter-spacing:-.5px}.green{color:var(--green)}.section{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}.section h2{font-size:17px;margin:0}.search{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:13px 14px;border-radius:12px;margin-bottom:12px;font-size:15px}.borrower{margin-bottom:10px}.btop{display:flex;justify-content:space-between;gap:12px}.name{font-weight:750;font-size:16px}.date{font-size:12px;color:var(--muted);margin-top:4px}.balance{text-align:right;font-weight:800;font-size:17px;color:var(--green);white-space:nowrap}.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}.meta small{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}.meta b{font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions .btn{padding:9px 12px;font-size:12px}.empty{text-align:center;color:var(--muted);padding:36px 10px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:16px}.modal{display:none;position:fixed;inset:0;background:#0009;z-index:5;align-items:flex-end;justify-content:center}.modal.show{display:flex}.sheet{width:100%;max-width:600px;background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:22px 18px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}.sheet h2{margin:0 0 18px}.field{margin:13px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}.field input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:13px;border-radius:11px;font-size:16px}.rowbtn{display:flex;gap:9px;margin-top:18px}.rowbtn>*{flex:1}.note{background:var(--panel2);padding:12px;border-radius:12px;color:var(--muted);font-size:12px;line-height:1.5}.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}.foot button{flex:1}.hidden{display:none!important}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div><div class="brand">Money<span>Lend</span></div><div class="sub">Borrower & weekly tubo tracker</div></div><button class="btn" id="addBtn">＋ Add borrower</button></header>
+<section class="stats">
+<div class="stat"><small>Total principal</small><strong id="principalStat">₱0.00</strong></div>
+<div class="stat"><small>Outstanding balance</small><strong class="green" id="balanceStat">₱0.00</strong></div>
+<div class="stat"><small>Accumulated tubo</small><strong id="tuboStat">₱0.00</strong></div>
+<div class="stat"><small>Active borrowers</small><strong id="countStat">0</strong></div>
+</section>
+<div class="section"><h2>Borrowers</h2><span class="sub" id="countLabel">0 records</span></div>
+<input id="search" class="search" placeholder="Search borrower name..." autocomplete="off">
+<div id="list"></div>
+<div class="hint">Tubo rule: ₱100 for every ₱500 borrowed, every 7 days. The borrowing date is Week 1. Each borrower's tubo is based on the original principal. Payments reduce the outstanding total.</div>
+<div class="foot"><button class="btn secondary" id="exportBtn">Export backup</button><button class="btn secondary" id="importBtn">Import backup</button><input type="file" id="fileInput" accept="application/json" class="hidden"></div>
+<div class="hint">Your records are saved only on this iPhone/browser. Export a backup regularly. Clearing Safari website data may erase your records.</div>
+</main>
+<div class="modal" id="modal"><div class="sheet"><h2 id="modalTitle">Add borrower</h2><form id="borrowForm">
+<div class="field"><label>Borrower name</label><input id="borrowerName" required maxlength="80" placeholder="Full name"></div>
+<div class="field"><label>Amount borrowed (₱)</label><input id="borrowAmount" type="number" required min="1" step="0.01" placeholder="500"></div>
+<div class="field"><label>Borrowed date</label><input id="borrowDate" type="date" required></div>
+<div class="note">Weekly tubo = amount ÷ 500 × ₱100. The borrowing date counts as Week 1.</div>
+<div class="rowbtn"><button type="button" class="btn secondary" id="closeModal">Cancel</button><button class="btn" type="submit">Save borrower</button></div>
+</form></div></div>
+<div class="modal" id="paymentModal"><div class="sheet"><h2>Record payment</h2><form id="paymentForm"><div class="note" id="paymentInfo"></div><div class="field"><label>Payment amount (₱)</label><input id="paymentAmount" type="number" min=".01" step=".01" required placeholder="Enter amount"></div><div class="field"><label>Payment date</label><input id="paymentDate" type="date" required></div><div class="rowbtn"><button type="button" class="btn secondary" id="closePayment">Cancel</button><button class="btn" type="submit">Save payment</button></div></form></div></div>
+<script>
+const KEY='moneylend_records_v1';let records=load();let paymentId=null;
+const $=id=>document.getElementById(id);
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(records));render()}
+function money(n){return new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(n)||0)}
+function dateLocal(d){const x=new Date();return new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function parseDate(s){return new Date(s+'T00:00:00')}
+function calc(r){const days=Math.max(0,Math.floor((parseDate(dateLocal()).getTime()-parseDate(r.date).getTime())/86400000));const weeks=Math.floor(days/7)+1;const weekly=Number(r.amount)/500*100;const tubo=weekly*weeks;const paid=(r.payments||[]).reduce((a,p)=>a+Number(p.amount),0);return{weeks,weekly,tubo,paid,due:Math.max(0,Number(r.amount)+tubo-paid)}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){const totals=records.reduce((a,r)=>{const c=calc(r);a.p+=Number(r.amount);a.t+=c.tubo;a.b+=c.due;return a},{p:0,t:0,b:0});$('principalStat').textContent=money(totals.p);$('tuboStat').textContent=money(totals.t);$('balanceStat').textContent=money(totals.b);$('countStat').textContent=records.length;$('countLabel').textContent=records.length+' records';
+const q=$('search').value.trim().toLowerCase();const filtered=records.filter(r=>r.name.toLowerCase().includes(q));$('list').innerHTML=filtered.length?filtered.map(r=>{const c=calc(r);return '<article class="borrower"><div class="btop"><div><div class="name">'+esc(r.name)+'</div><div class="date">Borrowed '+esc(r.date)+'</div></div><div class="balance">'+money(c.due)+'<div class="date">remaining</div></div></div><div class="meta"><div><small>Principal</small><b>'+money(r.amount)+'</b></div><div><small>Weekly tubo</small><b>'+money(c.weekly)+'</b></div><div><small>Current week</small><b>Week '+c.weeks+'</b></div><div><small>Total tubo</small><b>'+money(c.tubo)+'</b></div><div><small>Paid</small><b>'+money(c.paid)+'</b></div><div><small>Total due</small><b>'+money(Number(r.amount)+c.tubo)+'</b></div></div><div class="actions"><button class="btn" onclick="openPayment(\''+r.id+'\')">＋ Payment</button><button class="btn secondary" onclick="history(\''+r.id+'\')">Payment history</button><button class="btn danger" onclick="removeRecord(\''+r.id+'\')">Delete</button></div></article>'}).join(''):'<div class="empty">No borrowers yet.<br>Tap “Add borrower” to get started.</div>'}
+function show(id){$(id).classList.add('show')}function hide(id){$(id).classList.remove('show')}
+$('addBtn').onclick=()=>{$('borrowForm').reset();$('borrowDate').value=dateLocal();show('modal')};$('closeModal').onclick=()=>hide('modal');
+$('borrowForm').onsubmit=e=>{e.preventDefault();records.unshift({id:crypto.randomUUID(),name:$('borrowerName').value.trim(),amount:Number($('borrowAmount').value),date:$('borrowDate').value,payments:[]});save();hide('modal')};
+window.openPayment=id=>{paymentId=id;const r=records.find(x=>x.id===id);$('paymentInfo').textContent=r.name+' · Current balance: '+money(calc(r).due);$('paymentAmount').value='';$('paymentDate').value=dateLocal();show('paymentModal')};
+$('closePayment').onclick=()=>hide('paymentModal');$('paymentForm').onsubmit=e=>{e.preventDefault();const r=records.find(x=>x.id===paymentId);const amount=Number($('paymentAmount').value);if(!r||amount<=0)return;if(amount>calc(r).due&&!confirm('Payment is greater than the current balance. Save anyway?'))return;r.payments.push({amount,date:$('paymentDate').value});save();hide('paymentModal')};
+window.history=id=>{const r=records.find(x=>x.id===id);const lines=(r.payments||[]).map(p=>p.date+' — '+money(p.amount)).join('\n');alert(r.name+'\n\n'+(lines||'No payments recorded yet.'))};
+window.removeRecord=id=>{const r=records.find(x=>x.id===id);if(confirm('Delete '+r.name+' and all payment records?')){records=records.filter(x=>x.id!==id);save()}};
+$('search').oninput=render;
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'MoneyLend',version:1,records},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='moneylend-backup-'+dateLocal()+'.json';a.click();URL.revokeObjectURL(url)};
+$('importBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const incoming=Array.isArray(data)?data:data.records;if(!Array.isArray(incoming))throw Error();if(confirm('Replace all current records with '+incoming.length+' imported records?')){records=incoming;save();alert('Backup restored.')}}catch{alert('Invalid MoneyLend backup file.')}e.target.value=''};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script></body></html>
